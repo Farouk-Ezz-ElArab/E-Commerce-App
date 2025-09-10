@@ -48,7 +48,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           DialogUtils.hideLoading(context: context);
           DialogUtils.showMessage(
             context: context,
-            message: 'Login Successfully',
+            message: 'Register Successfully',
             title: 'Success',
             postActionName: 'Ok',
           );
