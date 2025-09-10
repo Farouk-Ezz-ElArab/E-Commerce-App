@@ -1,0 +1,48 @@
+import 'package:dio/dio.dart';
+import 'package:e_commerce_app/core/exceptions/app_exceptions.dart';
+import 'package:e_commerce_app/domain/entities/request/register_request_dto.dart';
+import 'package:e_commerce_app/features/ui/auth/states/auth_states.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
+
+import '../../../../../domain/use_cases/register_use_case.dart';
+
+@injectable
+class RegisterViewModel extends Cubit<AuthStates> {
+  RegisterUseCase registerUseCase;
+
+  RegisterViewModel({required this.registerUseCase})
+    : super(AuthInitialState());
+  var formKey = GlobalKey<FormState>();
+
+  void register({
+    required String email,
+    required String password,
+    required String name,
+    required String rePassword,
+    required String phone,
+  }) async {
+    if (formKey.currentState?.validate() != true) {
+      try {
+        emit(AuthLoadingState());
+        var registerRequest = RegisterRequestDto(
+          email: email,
+          password: password,
+          rePassword: rePassword,
+          name: name,
+          phone: phone,
+        );
+        var response = await registerUseCase.invoke(registerRequest);
+        emit(AuthSuccessState(authResponse: response));
+      } on AppException catch (e) {
+        emit(AuthErrorState(message: e.message));
+      } on DioException catch (e) {
+        final message = (e.error is AppException)
+            ? (e.error as AppException).message
+            : 'Unexpected Error Occurred';
+        emit(AuthErrorState(message: message));
+      }
+    }
+  }
+}
